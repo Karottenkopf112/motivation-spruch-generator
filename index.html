@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motivations-Spruch-Generator</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-deep: #0a0e17;
+    --bg-mid: #111827;
+    --neon-blue: #00d4ff;
+    --neon-blue-dim: #0099cc;
+    --neon-glow: rgba(0, 212, 255, 0.4);
+    --glass-bg: rgba(255, 255, 255, 0.04);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --text-primary: #e8edf5;
+    --text-muted: #8892a4;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background orbs */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::before {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(0, 100, 200, 0.25) 0%, transparent 70%);
+    top: -150px;
+    left: -100px;
+    animation: float-orb 12s ease-in-out infinite alternate;
+  }
+
+  body::after {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.15) 0%, transparent 70%);
+    bottom: -100px;
+    right: -80px;
+    animation: float-orb 10s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes float-orb {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: min(90vw, 560px);
+    padding: 2rem;
+  }
+
+  /* Glassmorphism card */
+  .card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0 60px rgba(0, 212, 255, 0.05);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+    opacity: 0.6;
+  }
+
+  .icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    filter: drop-shadow(0 0 12px var(--neon-glow));
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--neon-blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  .quote-wrapper {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 212, 255, 0.08);
+    position: relative;
+  }
+
+  .quote-wrapper::before {
+    content: '\201C';
+    position: absolute;
+    top: 0.5rem;
+    left: 1rem;
+    font-size: 3rem;
+    color: var(--neon-blue);
+    opacity: 0.2;
+    line-height: 1;
+    font-family: Georgia, serif;
+  }
+
+  #quote-text {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    font-weight: 400;
+    color: var(--text-primary);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: none;
+  }
+
+  #quote-text.visible {
+    animation: quote-appear 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  #quote-text.fade-out {
+    animation: quote-fade-out 0.25s ease forwards;
+  }
+
+  @keyframes quote-appear {
+    0% {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+      filter: blur(4px);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.01);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes quote-fade-out {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(-8px); }
+  }
+
+  .placeholder {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* Button */
+  .btn-next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 1.1rem 2rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-family: inherit;
+    letter-spacing: 0.02em;
+    color: var(--bg-deep);
+    background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-blue-dim) 100%);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow:
+      0 4px 20px rgba(0, 212, 255, 0.35),
+      0 0 0 0 rgba(0, 212, 255, 0);
+  }
+
+  .btn-next::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 30px rgba(0, 212, 255, 0.5),
+      0 0 0 4px rgba(0, 212, 255, 0.1);
+  }
+
+  .btn-next:hover::after {
+    opacity: 1;
+  }
+
+  .btn-next:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 12px rgba(0, 212, 255, 0.3);
+  }
+
+  .btn-next svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s ease;
+  }
+
+  .btn-next:hover svg {
+    transform: rotate(180deg);
+  }
+
+  .footer {
+    margin-top: 1.75rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="icon">💻</div>
+      <h1>Motivations-Spruch-Generator</h1>
+      <p class="subtitle">Inspiration für deine Coding-Reise</p>
+
+      <div class="quote-wrapper">
+        <p id="quote-text" class="placeholder">Klicke auf den Button für deinen ersten Spruch!</p>
+      </div>
+
+      <button class="btn-next" id="btn-next" aria-label="Nächsten Spruch anzeigen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 4v6h6"/>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+        </svg>
+        Nächster Spruch
+      </button>
+
+      <p class="footer">Für alle, die gerade erst anfangen zu programmieren</p>
+    </div>
+  </div>
+
+  <script>
+  const quotes = [
+    "Jeder Experte war einmal ein Anfänger. Fang einfach an!",
+    "Fehler sind keine Versagen – sie sind deine besten Lehrer beim Programmieren.",
+    "Du musst nicht alles wissen. Du musst nur neugierig bleiben.",
+    "Ein Zeile Code pro Tag bringt dich weiter als null Zeilen pro Tag.",
+    "Google ist kein Schummeln – es ist ein Werkzeug. Nutze es!",
+    "Dein erster Code wird schlecht sein. Das ist völlig normal und okay.",
+    "Programmieren ist wie Radfahren: Am Anfang wackelig, bald automatisch.",
+    "Kopieren und Verstehen ist besser als gar nicht anfangen.",
+    "Jeder Bug, den du fixst, macht dich zu einem besseren Entwickler.",
+    "Es gibt keine dummen Fragen – nur ungestellte.",
+    "Konsistenz schlägt Perfektion. Code jeden Tag, auch nur 15 Minuten.",
+    "Dein Code muss nicht perfekt sein. Er muss nur funktionieren – und dann verbesserst du ihn.",
+    "Stack Overflow wurde von Anfängern gebaut, die Fragen stellten.",
+    "Der schwierigste Teil ist der erste Schritt. Du hast ihn schon gemacht!",
+    "Lernen ist ein Marathon, kein Sprint. Nimm dir Zeit.",
+    "Jede große App begann mit einer einzigen Zeile Code.",
+    "Vergleiche dich nicht mit anderen. Vergleiche dich mit dem, der du gestern warst.",
+    "Debugging ist nicht frustrierend – es ist Detektivarbeit. Du bist der Sherlock Holmes des Codes.",
+    "Wenn es einfach wäre, würde es jeder machen. Du machst etwas Besonderes.",
+    "Dein Gehirn baut gerade neue Verbindungen auf. Das braucht Zeit – sei geduldig mit dir.",
+    "Tutorial Hell ist real. Irgendwann musst du ein eigenes Projekt starten. Tu es!",
+    "Ein funktionierendes 'Hello World' ist ein echter Erfolg. Feiere ihn!",
+    "Du lernst am meisten, wenn du etwas kaputt machst und es reparierst.",
+    "Jeder Senior-Entwickler hat Tausende Fehler gemacht. Du bist auf dem richtigen Weg.",
+    "Code lesen ist genauso wichtig wie Code schreiben. Schau dir fremden Code an!",
+    "Perfektion ist der Feind des Fortschritts. Ship it!",
+    "Dein IDE ist dein bester Freund. Lerne die Shortcuts – sie sparen Stunden.",
+    "Programmieren ist Kreativität mit Logik. Du bist ein Künstler und Ingenieur zugleich.",
+    "Heute verstehst du vielleicht nur 10%. Morgen sind es 20%. Das ist Fortschritt!",
+    "Die Community ist riesig und hilfsbereit. Du bist nicht allein auf dieser Reise."
+  ];
+
+  const quoteEl = document.getElementById('quote-text');
+  const btnNext = document.getElementById('btn-next');
+  let lastIndex = -1;
+  let isAnimating = false;
+
+  function getRandomQuote() {
+    let index;
+    do {
+      index = Math.floor(Math.random() * quotes.length);
+    } while (index === lastIndex && quotes.length > 1);
+    lastIndex = index;
+    return quotes[index];
+  }
+
+  function showQuote() {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    const hasQuote = quoteEl.classList.contains('visible');
+
+    if (hasQuote) {
+      quoteEl.classList.remove('visible');
+      quoteEl.classList.add('fade-out');
+
+      quoteEl.addEventListener('animationend', function onFadeOut(e) {
+        if (e.animationName !== 'quote-fade-out') return;
+        quoteEl.removeEventListener('animationend', onFadeOut);
+        quoteEl.classList.remove('fade-out', 'placeholder');
+        quoteEl.textContent = getRandomQuote();
+        void quoteEl.offsetWidth;
+        quoteEl.classList.add('visible');
+        isAnimating = false;
+      });
+    } else {
+      quoteEl.classList.remove('placeholder');
+      quoteEl.textContent = getRandomQuote();
+      void quoteEl.offsetWidth;
+      quoteEl.classList.add('visible');
+      isAnimating = false;
+    }
+  }
+
+  btnNext.addEventListener('click', showQuote);
+  </script>
+</body>
+</html>
